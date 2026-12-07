@@ -16,6 +16,7 @@ MENU = """
 4 - Показать сохранённые результаты
 5 - Экспорт в docx
 6 - Экспорт в xlsx
+7 - Показать журнал экспортов
 0 - Выход
 """
 
@@ -120,10 +121,22 @@ def main():
         elif choice == "5":
             # export_docx возвращает имя созданного файла.
             name = export_docx(db.all())
+            # НОВОЕ ТРЕБОВАНИЕ: время экспорта тоже пишу в базу.
+            moment = db.add_export("docx", name, len(db))
             print(f"Отчёт сохранён: {name}")
+            print(f"Время экспорта: {moment}")
         elif choice == "6":
             name = export_xlsx(db.all())
+            moment = db.add_export("xlsx", name, len(db))
             print(f"Таблица сохранена: {name}")
+            print(f"Время экспорта: {moment}")
+        elif choice == "7":
+            # НОВОЕ ТРЕБОВАНИЕ: показать журнал экспортов с датой и временем.
+            rows = db.exports()
+            if not rows:
+                print("Экспортов ещё не было")
+            for id_, fmt, file_name, count, created in rows:
+                print(f"{id_}. {created} | {fmt} | {file_name} | записей: {count}")
         else:
             print("Нет такого пункта меню")
 

@@ -21,6 +21,12 @@ class ResultsDB:
             "body TEXT, params TEXT, material TEXT, "  # тип тела, размеры, материал
             "volume REAL, area REAL, mass REAL, created TEXT)"  # числа и дата
         )
+        # НОВОЕ ТРЕБОВАНИЕ: журнал экспортов — хранит дату и время выгрузки.
+        self._conn.execute(
+            "CREATE TABLE IF NOT EXISTS exports ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            "format TEXT, filename TEXT, rows INTEGER, created TEXT)"
+        )
 
     def add(self, body):
         """Сохранить результат расчёта тела."""
@@ -43,6 +49,24 @@ class ResultsDB:
         return self._conn.execute(
             "SELECT id, body, params, material, volume, area, mass, created "
             "FROM results ORDER BY id"
+        ).fetchall()
+
+    def add_export(self, file_format, filename, rows):
+        """Записываю в базу дату и время экспорта и возвращаю момент времени."""
+        moment = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        self._conn.execute(
+            "INSERT INTO exports (format, filename, rows, created) "
+            "VALUES (?, ?, ?, ?)",
+            (file_format, filename, rows, moment),
+        )
+        self._conn.commit()
+        return moment
+
+    def exports(self):
+        """Все записи об экспорте: свежие сверху."""
+        return self._conn.execute(
+            "SELECT id, format, filename, rows, created "
+            "FROM exports ORDER BY id DESC"
         ).fetchall()
 
     def clear(self):

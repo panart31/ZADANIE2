@@ -156,3 +156,18 @@ class TestStorage:
         db.add(Sphere(2, steel()))
         name = export_xlsx(db.all(), str(tmp_path / "r.xlsx"))
         assert os.path.getsize(name) > 0
+
+
+def test_export_journal(tmp_path):
+    """Журнал экспорта хранит формат, файл и время выгрузки."""
+    from geometry.storage import ResultsDB
+    db = ResultsDB(tmp_path / "t.db")
+    assert db.exports() == []
+    moment = db.add_export("docx", "report.docx", 2)
+    rows = db.exports()
+    assert len(rows) == 1
+    assert rows[0][1] == "docx"
+    assert rows[0][2] == "report.docx"
+    assert rows[0][3] == 2
+    assert rows[0][4] == moment
+    db.close()
