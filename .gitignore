@@ -9,3 +9,4 @@ venv/
 *.db
 report.docx
 report.xlsx
+~$*
