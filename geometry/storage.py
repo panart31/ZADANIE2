@@ -51,9 +51,10 @@ class ResultsDB:
             "FROM results ORDER BY id"
         ).fetchall()
 
-    def add_export(self, file_format, filename, rows):
+    def add_export(self, file_format, filename, rows, moment=None):
         """Записываю в базу дату и время экспорта и возвращаю момент времени."""
-        moment = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        if moment is None:
+            moment = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         self._conn.execute(
             "INSERT INTO exports (format, filename, rows, created) "
             "VALUES (?, ?, ?, ?)",
@@ -88,12 +89,16 @@ class ResultsDB:
         return iter(self.all())
 
 
-def export_docx(rows, filename="report.docx"):
+def export_docx(rows, filename="report.docx", moment=None):
     """Выгрузить таблицу результатов в docx."""
+    # НОВОЕ ТРЕБОВАНИЕ: в отчёт пишу дату и время выгрузки.
+    if moment is None:
+        moment = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     # Пустой документ Word.
     doc = Document()
     # Заголовок первого уровня.
     doc.add_heading("Результаты расчёта геометрических тел", level=1)
+    doc.add_paragraph(f"Выгружено: {moment}")
     # Таблица с восемью колонками, пока только строкой заголовков.
     table = doc.add_table(rows=1, cols=8)
     # Table Grid рисует обычные видимые границы.
@@ -113,8 +118,11 @@ def export_docx(rows, filename="report.docx"):
     return filename
 
 
-def export_xlsx(rows, filename="report.xlsx"):
+def export_xlsx(rows, filename="report.xlsx", moment=None):
     """Выгрузить таблицу результатов в xlsx."""
+    # НОВОЕ ТРЕБОВАНИЕ: в книгу тоже пишу дату и время выгрузки.
+    if moment is None:
+        moment = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     # Новая книга Excel и её активный лист.
     wb = Workbook()
     ws = wb.active
@@ -128,5 +136,8 @@ def export_xlsx(rows, filename="report.xlsx"):
     # Ширина колонок подбирается вручную, иначе текст не влезает.
     for col, width in zip("ABCDEFGH", (6, 16, 20, 26, 12, 12, 12, 20)):
         ws.column_dimensions[col].width = width
+    # строку про выгрузку ставлю ниже таблицы
+    ws.append([])
+    ws.append(["Выгружено:", moment])
     wb.save(filename)
     return filename

@@ -2,6 +2,7 @@
 """ЛР №2, вариант 16. Консольный интерфейс расчёта геометрических тел."""
 
 import math  # math.isfinite — проверка на NaN и бесконечность
+from datetime import datetime  # дата и время экспорта
 
 from geometry import (Parallelepiped, Sphere, Tetrahedron,
                       available_materials, get_material,
@@ -120,14 +121,17 @@ def main():
             show_results(db)
         elif choice == "5":
             # export_docx возвращает имя созданного файла.
-            name = export_docx(db.all())
+            # одно и то же время и в файл, и в базу
+            moment = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            name = export_docx(db.all(), moment=moment)
             # НОВОЕ ТРЕБОВАНИЕ: время экспорта тоже пишу в базу.
-            moment = db.add_export("docx", name, len(db))
+            db.add_export("docx", name, len(db), moment)
             print(f"Отчёт сохранён: {name}")
             print(f"Время экспорта: {moment}")
         elif choice == "6":
-            name = export_xlsx(db.all())
-            moment = db.add_export("xlsx", name, len(db))
+            moment = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            name = export_xlsx(db.all(), moment=moment)
+            db.add_export("xlsx", name, len(db), moment)
             print(f"Таблица сохранена: {name}")
             print(f"Время экспорта: {moment}")
         elif choice == "7":
