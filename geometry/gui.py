@@ -12,6 +12,24 @@ from geometry import (Parallelepiped, Sphere, Tetrahedron,
                       ResultsDB, export_docx, export_xlsx)
 
 
+STYLE = """
+QMainWindow, QWidget { background: #f5f7fb; color: #1b2433;
+    font-family: 'Segoe UI'; font-size: 10pt; }
+QLabel#title { font-size: 16pt; font-weight: 600; color: #0f766e; }
+QLabel#hint { color: #6b7688; }
+QComboBox, QLineEdit { background: #ffffff; border: 1px solid #c9d1de;
+    border-radius: 6px; padding: 6px 8px; }
+QComboBox:focus, QLineEdit:focus { border-color: #0f766e; }
+QPushButton { background: #ffffff; border: 1px solid #c9d1de;
+    border-radius: 6px; padding: 7px 14px; }
+QPushButton:hover { border-color: #0f766e; color: #0f766e; }
+QPushButton#accent { background: #0f766e; color: #ffffff; border: none; }
+QPushButton#accent:hover { background: #0b5d56; color: #ffffff; }
+QTextEdit { background: #ffffff; border: 1px solid #d5dbe6;
+    border-radius: 6px; padding: 8px; font-family: Consolas; font-size: 9.5pt; }
+"""
+
+
 class BodyWindow(QMainWindow):
     """Выбираю тело и материал, ввожу размеры, получаю результат."""
 
@@ -19,7 +37,8 @@ class BodyWindow(QMainWindow):
         super().__init__()
         self.db = db or ResultsDB()
         self.setWindowTitle("Расчёт геометрических тел")
-        self.resize(760, 520)
+        self.resize(820, 560)
+        self.setStyleSheet(STYLE)
         self._build_ui()
 
     def _build_ui(self):
@@ -42,14 +61,26 @@ class BodyWindow(QMainWindow):
         self.xlsx_button = QPushButton("Экспорт в xlsx")
         self.xlsx_button.clicked.connect(lambda: self.export("xlsx"))
 
+        title = QLabel("Расчёт геометрических тел")
+        title.setObjectName("title")
+        hint = QLabel("Выберите тело и материал, затем введите размеры")
+        hint.setObjectName("hint")
+
         form = QVBoxLayout()
-        for title, widget in (("Тело", self.body_box),
+        form.setContentsMargins(18, 16, 18, 16)
+        form.setSpacing(6)
+        form.addWidget(title)
+        form.addWidget(hint)
+        form.addSpacing(10)
+        for caption, widget in (("Тело", self.body_box),
                               ("Материал", self.material_box),
                               ("Сторона a, м", self.a_edit),
                               ("Сторона b, м", self.b_edit),
                               ("Сторона c / радиус, м", self.c_edit)):
-            form.addWidget(QLabel(title))
+            form.addWidget(QLabel(caption))
             form.addWidget(widget)
+        self.calc_button.setObjectName("accent")
+        form.addSpacing(10)
         buttons = QHBoxLayout()
         for button in (self.calc_button, self.show_button,
                        self.docx_button, self.xlsx_button):
@@ -57,6 +88,7 @@ class BodyWindow(QMainWindow):
         form.addLayout(buttons)
 
         layout = QHBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(form, 1)
         layout.addWidget(self.result, 2)
         central = QWidget()
