@@ -96,11 +96,14 @@ class BodyWindow(QMainWindow):
         self.setCentralWidget(central)
         self._update_fields()
 
-    def _update_fields(self):
+    def _update_fields(self, *_args):
         """У шара и тетраэдра меньше полей."""
-        index = self.body_box.currentIndex()
-        self.b_edit.setEnabled(index == 0)
-        self.c_edit.setEnabled(index == 0)
+        cube = self.body_box.currentIndex() == 0
+        self.b_edit.setEnabled(cube)
+        self.c_edit.setEnabled(cube)
+        # подсказываю, что вводить в поле c
+        self.c_edit.setPlaceholderText("для параллелепипеда - сторона c" if cube else "")
+        self.a_edit.setPlaceholderText("сторона a" if cube else "ребро или радиус")
 
     def _read(self, edit, title):
         """Читаю число из поля и объясняю, если ввели не то."""
