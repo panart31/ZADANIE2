@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """ЛР №2, вариант 16. Консольный интерфейс расчёта геометрических тел."""
 
+import sys
+import sys  # режим запуска
 import math  # math.isfinite — проверка на NaN и бесконечность
 from datetime import datetime  # дата и время экспорта
 
@@ -93,6 +95,10 @@ def show_results(db):
 
 
 def main():
+    # без ключа --console открывается окно программы
+    if "--console" not in sys.argv:
+        from geometry.gui import run_gui
+        return run_gui()
     # База создаётся при запуске и закрывается при выходе.
     db = ResultsDB()
     while True:
